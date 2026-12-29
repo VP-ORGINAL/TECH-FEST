@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101412">
+<title>The Google Race | College Tech Fest</title>
+<meta name="description" content="A fast-paced college tech fest competition: search, identify, and solve.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="shell nav">
+    <a class="brand" href="#race" aria-label="The Google Race"><span class="logo"><span></span><span></span><span></span></span><span>THE GOOGLE<span class="lime"> RACE</span></span></a>
+    <nav aria-label="Main navigation"><button class="tab active" data-view="race">Race</button><button class="tab" data-view="board">Leaderboard</button><button class="tab" data-view="admin">Organizer</button></nav>
+    <span class="connection" id="connection"><i></i><span>Connecting</span></span>
+  </div>
+</header>
+<main class="shell">
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <section id="raceView">
+    <div id="landing">
+      <div class="hero">
+        <div class="intro">
+          <p class="overline"><span class="signal"></span> COLLEGE TECH FEST</p>
+          <h1>Search.<br>Think.<br><span>Race.</span></h1>
+          <p class="description">The internet is your playground. Find answers, recognize landmarks and crack the final lock before the clock runs out.</p>
+          <div class="quickfacts"><div><strong>03</strong><small>ROUNDS</small></div><div><strong id="heroMinutes">25</strong><small>MINUTES</small></div><div><strong>12</strong><small>CHALLENGES</small></div></div>
+        </div>
+        <div class="join-card panel">
+          <div class="cardtop"><span class="status" id="registrationStatus">REGISTRATION OPEN</span><span class="muted" id="joinCount">0 teams</span></div>
+          <h2>Join the race</h2>
+          <p class="muted">Register your team before the organizer starts the event.</p>
+          <form id="joinForm">
+            <label>Team name<input name="name" placeholder="e.g. Ctrl Hunters" required minlength="2" maxlength="36" autocomplete="off"></label>
+            <label>College / department<input name="college" placeholder="Your college or department" required minlength="2" maxlength="48" autocomplete="organization"></label>
+            <label>Team size<select name="size"><option value="1">Solo — 1 participant</option><option value="2">Duo — 2 participants</option></select></label>
+            <button class="primary" type="submit">Register team</button>
+            <p id="joinMessage" class="form-message" aria-live="polite"></p>
+          </form>
+          <p class="small muted">Your team name and college appear on the live leaderboard. No email or account is required.</p>
+          <details class="reconnect"><summary>Already registered? Reconnect</summary><label>Private team key<input id="reconnectKey" autocomplete="off" placeholder="Paste your team's key"></label><button class="secondary" id="reconnectButton">Reconnect</button></details>
+        </div>
+      </div>
+      <div class="section-title"><h2>Three rounds. One winner.</h2><p>Unlock each challenge with a correct answer.</p></div>
+      <div class="rounds">
+        <article class="panel round"><div class="round-icon icon-blue">⌕</div><span class="round-tag">5 QUESTIONS</span><h3>Search Sprint</h3><p>Use Google to hunt down unusual facts and get ahead.</p></article>
+        <article class="panel round"><div class="round-icon icon-orange">◉</div><span class="round-tag">3 QUESTIONS</span><h3>Image Detective</h3><p>Identify mysterious landmarks using Google Lens or visual clues.</p></article>
+        <article class="panel round"><div class="round-icon icon-lime">⌘</div><span class="round-tag">4 QUESTIONS</span><h3>Digital Treasure Hunt</h3><p>Follow a connected chain of clues and unlock the final password.</p></article>
+      </div>
+      <div class="rules panel"><h3>Race rules</h3><ul><li>Google Search, Maps and Lens are allowed.</li><li>No AI assistants or sharing answers between teams.</li><li>Earn 10 points per correct answer. Ties are broken by earliest progress time, then fewer wrong attempts.</li><li>Wrong answers can be retried after three seconds. All questions unlock in order.</li></ul></div>
+    </div>
+    <div id="player" hidden>
+      <div class="game-head"><div><p class="overline"><span class="signal"></span> YOUR RACE</p><h1 id="teamTitle">Team</h1><p class="muted" id="playerStatus">Waiting for the organizer</p></div><div class="actions"><button class="secondary" id="copyTeamKey">Copy team key</button><button class="secondary" id="leaveTeam">Leave this device</button></div></div>
+      <div class="game-grid">
+        <section class="panel challenge" id="challenge"></section>
+        <aside class="panel stats">
+          <p class="muted">TIME REMAINING</p><div class="clock" id="clock">25:00</div><div class="track"><div id="timeBar"></div></div>
+          <div class="stat-list"><div><span>Score</span><strong id="score">0</strong></div><div><span>Progress</span><strong id="progress">0 / 12</strong></div><div><span>Rank</span><strong id="myRank">—</strong></div><div><span>Wrong attempts</span><strong id="wrong">0</strong></div></div>
+          <div id="stages" class="stages"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <section id="boardView" hidden>
+    <div class="pagehead"><p class="overline"><span class="signal"></span> LIVE STANDINGS</p><h1>Leaderboard<span class="lime">.</span></h1><p class="muted">Ranked by score, then earliest progress time and fewer wrong attempts.</p></div>
+    <div class="metrics"><div class="panel"><small>REGISTERED TEAMS</small><strong id="boardTeams">0</strong></div><div class="panel"><small>COMPLETED</small><strong id="boardDone">0</strong></div><div class="panel"><small>EVENT STATUS</small><strong id="boardPhase">Lobby</strong></div></div>
+    <div class="panel tablepanel"><table><thead><tr><th>Rank</th><th>Team</th><th>College / Dept.</th><th>Score</th><th>Progress</th><th>Time</th></tr></thead><tbody id="boardRows"></tbody></table><div class="empty" id="emptyBoard">No teams yet. Register a team to appear here.</div></div>
+  </section>
+  <section id="adminView" hidden>
+    <div class="pagehead"><p class="overline">EVENT CONTROL</p><h1>Organizer<span class="lime">.</span></h1><p class="muted">Manage registration, start the event and export standings.</p></div>
+    <div class="panel admin-login" id="adminLogin"><h2>Organizer access</h2><p class="muted">Enter the private key printed in the host's Race Server window.</p><form id="adminForm"><label>Organizer key<input name="key" type="password" autocomplete="off" required></label><button class="primary" type="submit">Unlock dashboard</button><p id="adminMessage" class="form-message" aria-live="polite"></p></form></div>
+    <div id="adminDashboard" hidden>
+      <div class="admin-grid">
+        <div class="panel admin-control"><div class="cardtop"><h2>Event controls</h2><span class="status" id="adminPhase">LOBBY</span></div><p class="muted" id="adminSummary"></p><label>Duration (minutes)<input type="number" id="duration" min="5" max="60" value="25"></label><div class="actions"><button class="primary" id="startButton">Start race</button><button class="secondary" id="endButton">Finish race</button></div><button class="danger" id="resetButton">Reset event and erase standings</button><p class="form-message" id="adminControlMessage"></p></div>
+        <div class="panel share"><h2>Invite participants</h2><p class="muted">Use the LAN address printed in the server window. All devices must be on the same network.</p><label>Join URL<input id="shareUrl" type="url" placeholder="http://192.168.x.x:8080"></label><div class="actions"><button class="secondary" id="copyLink">Copy link</button><button class="secondary" id="makeQR">Generate QR</button></div><div id="qr" hidden></div><p id="shareMessage" class="small muted"></p></div>
+      </div>
+      <div class="section-title"><div><h2>Team standings</h2><p class="muted">Live results from the host server.</p></div><button class="secondary" id="exportCsv">Export CSV</button></div>
+      <div class="panel tablepanel"><table><thead><tr><th>Rank</th><th>Team</th><th>College / Dept.</th><th>Score</th><th>Solved</th><th>Wrong</th><th>Time</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+      <button class="secondary logout" id="adminLogout">Lock dashboard</button>
+    </div>
+  </section>
+</main>
+<footer class="shell footer"><span>THE GOOGLE RACE <span class="muted">/ Independent student event, not affiliated with Google.</span></span><a href="/credits.html" target="_blank" rel="noopener">Image credits</a></footer>
+<script src="/app.js" defer></script>
+</body>
+</html>
